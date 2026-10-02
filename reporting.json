@@ -1,0 +1,6 @@
+﻿{
+  "name": "Reporting Service",
+  "team": "Data Team",
+  "criticality": "LOW",
+  "apiName": "Reporting API"
+}

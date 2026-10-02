@@ -1,0 +1,11 @@
+﻿{
+  "apiName": "User API",
+  "oldContract": {
+    "id": "integer",
+    "status": "active"
+  },
+  "newContract": {
+    "id": "integer",
+    "status": "enabled"
+  }
+}

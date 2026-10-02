@@ -1,0 +1,6 @@
+﻿{
+  "name": "Admin Portal",
+  "team": "Admin Team",
+  "criticality": "CRITICAL",
+  "apiName": "Admin API"
+}

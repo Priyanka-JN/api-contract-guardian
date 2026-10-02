@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Contract Guardian</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">🛡️</span>
+    <div>
+      <h1>API Contract Guardian</h1>
+      <p>Detect breaking API changes and see who may be affected before deployment</p>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <a class="link" href="/h2-console" target="_blank" rel="noopener">H2 Console</a>
+    <span id="healthPill" class="pill pill-unknown">Checking backend…</span>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- Statistics -->
+  <section class="stats" id="stats">
+    <div class="stat"><span class="stat-num" id="statTotal">–</span><span class="stat-label">Analyses</span></div>
+    <div class="stat"><span class="stat-num" id="statBreaking">–</span><span class="stat-label">Breaking</span></div>
+    <div class="stat stat-high"><span class="stat-num" id="statHigh">–</span><span class="stat-label">High risk</span></div>
+    <div class="stat stat-medium"><span class="stat-num" id="statMedium">–</span><span class="stat-label">Medium risk</span></div>
+    <div class="stat stat-low"><span class="stat-num" id="statLow">–</span><span class="stat-label">Low risk</span></div>
+    <div class="stat"><span class="stat-num" id="statConsumers">–</span><span class="stat-label">Registered consumers</span></div>
+  </section>
+
+  <!-- Tabs -->
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="analyze">Analyze Contract</button>
+    <button class="tab" data-tab="consumers">Consumers</button>
+    <button class="tab" data-tab="history">Analysis History</button>
+  </nav>
+
+  <!-- ANALYZE TAB -->
+  <section class="panel" id="tab-analyze">
+    <div class="card">
+      <div class="card-head">
+        <h2>Compare two API contracts</h2>
+        <button class="btn btn-ghost" id="loadDemoBtn" type="button">Load demo scenario</button>
+      </div>
+
+      <label class="field">
+        <span>API name</span>
+        <input id="apiName" list="apiNameList" placeholder="e.g. User API" autocomplete="off">
+        <datalist id="apiNameList"></datalist>
+        <small>Consumers registered under this exact API name are used for impact analysis.</small>
+      </label>
+
+      <div class="two-col">
+        <label class="field">
+          <span>Old contract (JSON: field → type)</span>
+          <textarea id="oldContract" spellcheck="false" rows="11" placeholder='{ "id": "integer", "name": "string" }'></textarea>
+        </label>
+        <label class="field">
+          <span>New contract (JSON: field → type)</span>
+          <textarea id="newContract" spellcheck="false" rows="11" placeholder='{ "id": "integer", "name": "string" }'></textarea>
+        </label>
+      </div>
+
+      <div id="analyzeError" class="alert alert-error hidden"></div>
+
+      <div class="actions">
+        <button class="btn btn-primary" id="analyzeBtn" type="button">Analyze Contract</button>
+        <span class="muted">Rule-based analysis: field removals, additions, type changes and simple semantic rules.</span>
+      </div>
+    </div>
+
+    <div id="results" class="hidden"></div>
+  </section>
+
+  <!-- CONSUMERS TAB -->
+  <section class="panel hidden" id="tab-consumers">
+    <div class="card">
+      <h2>Register a consumer</h2>
+      <p class="muted">A consumer is an application or service that depends on an API.</p>
+      <form id="consumerForm" class="form-grid">
+        <label class="field"><span>Consumer name</span>
+          <input id="cName" required placeholder="Mobile Application"></label>
+        <label class="field"><span>Team</span>
+          <input id="cTeam" required placeholder="Mobile Team"></label>
+        <label class="field"><span>API name</span>
+          <input id="cApi" required list="apiNameList" placeholder="User API"></label>
+        <label class="field"><span>Criticality</span>
+          <select id="cCrit">
+            <option>LOW</option>
+            <option>MEDIUM</option>
+            <option selected>HIGH</option>
+            <option>CRITICAL</option>
+          </select></label>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Register consumer</button>
+          <button class="btn btn-ghost" type="button" id="seedBtn">Add demo consumers for “User API”</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Registered consumers</h2>
+        <input id="consumerFilter" class="search" placeholder="Filter by API name (impact lookup)">
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Consumer</th><th>Team</th><th>API</th><th>Criticality</th></tr></thead>
+          <tbody id="consumerRows"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="consumerHint"></p>
+    </div>
+  </section>
+
+  <!-- HISTORY TAB -->
+  <section class="panel hidden" id="tab-history">
+    <div class="card">
+      <div class="card-head">
+        <h2>Analysis history</h2>
+        <div class="filters">
+          <input id="historySearch" class="search" placeholder="Search API name">
+          <select id="historyLevel">
+            <option value="">All risk levels</option>
+            <option>HIGH</option>
+            <option>MEDIUM</option>
+            <option>LOW</option>
+          </select>
+          <button class="btn btn-ghost" id="refreshHistory" type="button">Refresh</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>API</th><th>Status</th><th>Risk</th><th>Changes</th><th>When</th><th></th></tr></thead>
+          <tbody id="historyRows"></tbody>
+        </table>
+      </div>
+      <p class="muted" id="historyHint"></p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  API Contract Guardian · rule-based contract analysis · It only knows about consumers registered in this platform.
+</footer>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
